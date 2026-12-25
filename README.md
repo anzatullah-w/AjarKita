@@ -14,7 +14,7 @@ Data tersimpan di browser perangkat itu saja. Gunakan **Pengaturan > Unduh cadan
 
 ## Rujukan kurikulum
 - Dimensi Profil Lulusan (8 dimensi): Permendikdasmen 10/2025 dan 13/2025.
-- Capaian Pembelajaran: Kep. Kepala BSKAP 046/H/KR/2025 (Agama dan Budi Pekerti diubah dengan Kep. Kepala BKPDM 020/2026). Teks CP tidak disertakan; salin dari dokumen resmi.
+- Capaian Pembelajaran: Kep. Kepala BSKAP 046/H/KR/2025 (Agama dan Budi Pekerti diubah dengan Kep. Kepala BKPDM 020/2026). Teks CP dari 046/H/KR/2025 sudah disertakan; CP Agama terbaru (020/2026) perlu ditempel sendiri.
 - Isian otomatis hanyalah draf. Guru tetap memeriksa dan menyesuaikannya.
 
 ## Struktur folder
@@ -22,6 +22,7 @@ Data tersimpan di browser perangkat itu saja. Gunakan **Pengaturan > Unduh cadan
 index.html              halaman utama
 assets/css/style.css    tampilan (terang/gelap, ponsel/laptop)
 assets/js/data.js       fase, mapel, profil rumpun mapel, bank materi
+assets/js/cp.js         teks CP resmi 046/H/KR/2025
 assets/js/bank.js       kolom modul dan isian otomatis
 assets/js/rpm.js        format Word RPM
 assets/js/app.js        logika aplikasi

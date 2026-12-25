@@ -3,7 +3,7 @@ const KEY='ajarkita1',$=s=>document.querySelector(s),E=s=>String(s??'').replace(
 /* ---------- Data ---------- */
 const hariIni=()=>new Date().toLocaleDateString('sv');
 const awalData=()=>{const d=new Date(),ganjil=d.getMonth()>=6,y=d.getFullYear()-(ganjil?0:1);
- return{v:2,onb:false,p:{sekolah:'',guru:'',nip:'',kepsek:'',nipk:'',tahun:`${y}/${y+1}`,sem:ganjil?'Ganjil':'Genap',uh:2,kota:'',tglttd:''},kelas:{},cur:'',off:{},ab:{}}};
+ return{v:2,onb:false,p:{sekolah:'',guru:'',nip:'',kepsek:'',nipk:'',tahun:`${y}/${y+1}`,sem:ganjil?'Ganjil':'Genap',uh:2,kota:'',tglttd:''},kelas:{},cur:'',off:{},ab:{},cpBank:{}}};
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
 const str=v=>typeof v==='string'||typeof v==='number'?String(v):'';
 const num=(v,d,max=999)=>v===''||v==null||isNaN(+v)?d:Math.max(0,Math.min(max,+v));
@@ -23,6 +23,8 @@ function rapikan(s){
    siswa:(Array.isArray(c.siswa)?c.siswa:[]).map(str).filter(Boolean),
    tp:(Array.isArray(c.tp)?c.tp:[]).map(t=>{const m={};for(const[k,v]of Object.entries(obj(t?.[2])))if(aman(k))m[k]=k==='dims'?(Array.isArray(v)?v:[]).map(n=>DIM_LAMA[n]||n).filter(n=>DIM.includes(n)):str(v);return[str(t?.[0]),num(t?.[1],4,99),m]})};
  }
+ for(const[key,v]of Object.entries(obj(s.cpBank)))if(aman(key)&&str(v))d.cpBank[key]=str(v);
+ for(const k of Object.values(d.kelas))if(k.cp.trim())d.cpBank[k.mapel+'|'+k.fase]??=k.cp;
  for(const[sem,w]of Object.entries(obj(s.off)))if(sem==='Ganjil'||sem==='Genap')d.off[sem]=Object.fromEntries(Object.entries(obj(w)).filter(([,v])=>v).map(([i])=>[i,true]));
  for(const[k,r]of Object.entries(obj(s.ab)))if(aman(k))d.ab[k]={j:str(r?.j),s:Object.fromEntries(Object.entries(obj(r?.s)).filter(([n,v])=>aman(n)&&['S','I','A'].includes(v)))};
  d.cur=d.kelas[s.cur]?s.cur:Object.keys(d.kelas)[0]||'';
@@ -62,9 +64,26 @@ const IKON={home:'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',tp:'M9 6h11M9 12h11M9 18h
 const ikon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[n]}"/></svg>`;
 const inp=(label,attr,val,extra='')=>`<label>${label}<input ${attr} value="${E(val)}" ${extra}></label>`;
 const pilih=(label,attr,opts,val)=>`<label>${label}<select ${attr}>${opts.map(([v,l])=>`<option value="${E(v)}" ${String(v)===String(val)?'selected':''}>${E(l)}</option>`).join('')}</select></label>`;
-const daftarMapel=`<datalist id="mapel">${MAPEL.map(m=>`<option value="${E(m)}">`).join('')}</datalist>`;
+// Daftar pilihan penuh; "Lainnya" memunculkan kotak ketik
+const LAIN='__lain__';
+const mapelField=(attr,attrLain,val)=>{const lain=!!val&&!MAPEL.includes(val);
+ return `<label>Mata pelajaran<select ${attr} data-mapel><option value="" disabled ${val?'':'selected'}>Pilih mata pelajaran…</option>${Object.entries(KELOMPOK_MAPEL).map(([g,l])=>`<optgroup label="${E(g)}">${l.map(m=>`<option ${m===val?'selected':''}>${E(m)}</option>`).join('')}</optgroup>`).join('')}<option value="${LAIN}" ${lain?'selected':''}>Mapel lain (ketik sendiri)</option></select></label>
+ <input class="lain" ${attrLain} value="${E(lain?val:'')}" placeholder="Tulis nama mata pelajaran" aria-label="Nama mata pelajaran lain" ${lain?'':'hidden'}>`};
+/* CP tersimpan per mapel + fase, dipakai ulang oleh kelas lain */
+const kunciCp=k=>k.mapel+'|'+k.fase;
+const agama=k=>/agama/i.test(k.mapel);
+// CP Agama di 046/2025 sudah diubah (020/2026), jadi tidak diisikan otomatis
+const cpUntuk=k=>D.cpBank[kunciCp(k)]||(agama(k)?'':CP_RESMI[kunciCp(k)]||'');
+const faseAda=k=>FASE.filter(f=>CP_RESMI[k.mapel+'|'+f]);
+function infoCp(k){
+ const resmi=CP_RESMI[kunciCp(k)],m=`${E(k.mapel)} Fase ${k.fase}`;
+ if(resmi&&agama(k))return `CP ${m} dari 046/H/KR/2025 <b class="bad">sudah diubah oleh Keputusan 020/2026</b>. Sebaiknya tempel CP terbaru.`;
+ if(resmi)return k.cp===resmi?`CP resmi ${m}, dari Keputusan 046/H/KR/2025.`:k.cp.trim()?`Teks ini berbeda dari CP resmi ${m}.`:`CP resmi ${m} tersedia.`;
+ const ada=faseAda(k);
+ return ada.length?`CP ${E(k.mapel)} hanya ada untuk Fase ${ada.join(', ')}. Periksa tingkat kelas di Pengaturan.`:`CP ${m} tidak ada dalam Keputusan 046/H/KR/2025. Tempel dari dokumen yang berlaku di sekolah Anda.`;
+}
 const formKelas=(t=7)=>`<div class="dua">${pilih('Tingkat','id="f-tingkat"',TINGKAT,t)}${inp('Nama kelas / rombel','id="f-nama"','','placeholder="Contoh: VII-A" autocomplete="off"')}</div>
- ${inp('Mata pelajaran (pilih atau ketik sendiri)','id="f-mapel" list="mapel"','','placeholder="Contoh: Matematika" autocomplete="off"')}${daftarMapel}
+ ${mapelField('id="f-mapel"','id="f-mapel-lain"','')}
  ${inp('JP per minggu','id="f-jpw" type="number" min="1" max="60"',2)}`;
 const kosong=(teks,ke,label)=>`<section class="kosong"><p>${teks}</p><button class="p" data-t="${ke}">${label}</button></section>`;
 const dlBtn=()=>`<div class="r"><button class="p" data-a="word">Unduh perangkat (Word)</button><button data-a="xls">Unduh Promes (Excel)</button></div>`;
@@ -79,7 +98,7 @@ home(){
  <div class="stats">${stat(k.tp.length,'Tujuan Pembelajaran','tp')+stat(`${butuh}/${ada}`,'JP terpakai / tersedia','ps')+stat(k.siswa.length,'Murid','set')+stat(rec?'Sudah':'Belum','Absen hari ini','ab')}</div>
  <section><h2>Kesiapan perangkat ajar</h2><ul class="cek">${cek.map(([ok,l,ke])=>`<li class="${ok?'ok':''}"><button data-t="${ke}"><i>${ok?'✓':''}</i>${l}</button></li>`).join('')}</ul></section>`},
 
-tp(){const k=K();return `<section><h2>Capaian Pembelajaran (Fase ${k.fase})</h2><p class="m">Salin CP ${E(k.mapel)} dari keputusan CP yang berlaku.</p><textarea rows="5" data-cp aria-label="Capaian Pembelajaran" placeholder="Tempel CP resmi di sini">${E(k.cp)}</textarea></section>
+tp(){const k=K();return `<section><h2>Capaian Pembelajaran (Fase ${k.fase})</h2><p class="m">${infoCp(k)}</p>${CP_RESMI[kunciCp(k)]&&CP_RESMI[kunciCp(k)]!==k.cp?'<div class="r"><button data-a="pakaicp">Pakai CP resmi</button></div>':''}<textarea rows="10" data-cp aria-label="Capaian Pembelajaran" placeholder="Tempel CP resmi di sini">${E(k.cp)}</textarea></section>
  <section><h2>Tujuan Pembelajaran dan Prota</h2>${k.tp.map((x,i)=>`<div class="tp"><label>TP ${i+1}<textarea rows="2" data-tp="${i}" placeholder="Contoh: Murid mampu ...">${E(x[0])}</textarea></label><div class="jp"><label>JP<input type="number" min="1" max="99" data-jp="${i}" value="${E(x[1])}" aria-label="JP untuk TP ${i+1}"></label><button class="hapus" data-a="del" data-i="${i}">Hapus TP ${i+1}</button></div></div>`).join('')||'<p class="m">Belum ada TP.</p>'}
  <p><b>Total prota semester ini: <span id="tot">${total()}</span> JP</b> (belum termasuk asesmen)</p><div class="r"><button class="p" data-a="add">Tambah TP</button><button data-a="copy">Salin ke kelas paralel</button></div></section>`},
 
@@ -103,7 +122,7 @@ ab(){const k=K();if(!k.siswa.length)return kosong('Daftar murid kelas ini masih 
  return `<section><h2>Absen dan jurnal</h2><input type="date" id="tgl" value="${tgl}" aria-label="Tanggal"><p class="m">Semua dianggap hadir. Ketuk nama untuk Sakit, Izin, lalu Alpa.</p><div class="g">${k.siswa.map(s=>`<button data-a="ab" data-n="${E(s)}" class="${a.s[s]||''}">${E(s)}<b>${a.s[s]||'H'}</b></button>`).join('')}</div><p><b>Hadir ${k.siswa.filter(s=>!a.s[s]).length}</b>, sakit ${n('S')}, izin ${n('I')}, alpa ${n('A')}</p><label>Jurnal mengajar<textarea rows="3" id="jur">${E(a.j)}</textarea></label><div class="r"><button class="p" data-a="simpan">Simpan absen & jurnal</button><button data-a="rekap">Unduh rekap Excel</button></div></section>`},
 
 set(){const k=K(),p=D.p,f=(key,l,ph='')=>inp(l,`data-p="${key}"`,p[key],`placeholder="${ph}"`),c=(key,l,extra='')=>inp(l,`data-c="${key}"`,k[key],extra);
- return `<section><h2>Kelas yang sedang dipilih</h2><div class="dua">${pilih('Tingkat','data-c="tingkat"',TINGKAT,k.tingkat)}${pilih('Fase','data-c="fase"',FASE.map(v=>[v,v]),k.fase)}</div>${c('nama','Nama kelas / rombel')}${c('mapel','Mata pelajaran','list="mapel"')}${daftarMapel}<div class="dua">${c('jpw','JP per minggu','type="number" min="1" max="60"')}${c('menit','Menit per JP','type="number" min="10" max="120"')}</div>
+ return `<section><h2>Kelas yang sedang dipilih</h2><div class="dua">${pilih('Tingkat','data-c="tingkat"',TINGKAT,k.tingkat)}${pilih('Fase','data-c="fase"',FASE.map(v=>[v,v]),k.fase)}</div>${c('nama','Nama kelas / rombel')}${mapelField('data-c="mapel"','data-c="mapel"',k.mapel)}<div class="dua">${c('jpw','JP per minggu','type="number" min="1" max="60"')}${c('menit','Menit per JP','type="number" min="10" max="120"')}</div>
  <label>Daftar murid, satu nama per baris (bisa ditempel dari Excel)<textarea rows="8" data-sw>${E(k.siswa.join('\n'))}</textarea></label><div class="r"><button class="hapus" data-a="hapuskelas">Hapus kelas ini</button></div></section>
  <section><h2>Tambah kelas atau mata pelajaran</h2><p class="m">Guru kelas cukup menambah satu entri untuk tiap mata pelajaran.</p>${formKelas(k.tingkat)}<div class="r"><button class="p" data-a="kelas">Tambah kelas</button></div></section>
  <section><h2>Identitas sekolah dan guru</h2>${f('sekolah','Sekolah')+f('guru','Nama guru')+f('nip','NIP guru')+f('kepsek','Kepala sekolah')+f('nipk','NIP kepala sekolah')}<div class="dua">${f('tahun','Tahun ajaran')}${pilih('Semester','data-p="sem"',[['Ganjil','Ganjil'],['Genap','Genap']],p.sem)}</div><div class="dua">${f('kota','Kota (tanda tangan)')}${f('tglttd','Tanggal tanda tangan')}</div>${inp('JP per ulangan harian (0 = tanpa)','data-p="uh" type="number" min="0" max="20"',p.uh)}</section>
@@ -126,12 +145,13 @@ function draw(){
 
 /* ---------- Aksi ---------- */
 function tambahKelas(){
- const nama=$('#f-nama').value.trim().replace(/\|/g,'-'),mapel=$('#f-mapel').value.trim().replace(/\|/g,'-'),tingkat=+$('#f-tingkat').value;
+ const nama=$('#f-nama').value.trim().replace(/\|/g,'-'),pm=$('#f-mapel').value,mapel=(pm===LAIN?$('#f-mapel-lain').value:pm).trim().replace(/\|/g,'-'),tingkat=+$('#f-tingkat').value;
  if(!nama||!mapel){say('Isi nama kelas dan mata pelajaran.');return false}
  if(Object.values(D.kelas).some(k=>k.nama.toLowerCase()===nama.toLowerCase()&&k.mapel.toLowerCase()===mapel.toLowerCase())){say('Kelas dengan mata pelajaran itu sudah ada.');return false}
  let id=`${nama} · ${mapel}`;while(D.kelas[id]||!aman(id)||Object.keys(D.ab).some(k=>k.startsWith(id+'|')))id+=' *';
  const kembar=Object.values(D.kelas).find(k=>k.nama.toLowerCase()===nama.toLowerCase()&&k.siswa.length);
  D.kelas[id]={nama,mapel,tingkat,fase:faseDari(tingkat),jpw:num($('#f-jpw').value,2,60),menit:menitDari(tingkat),cp:'',tp:[],siswa:kembar?[...kembar.siswa]:[]};
+ D.kelas[id].cp=cpUntuk(D.kelas[id]);
  D.cur=id;sel=0;return true;
 }
 const namaFile=s=>s.replace(/[\\/:*?"<>|·]+/g,'-').replace(/\s+/g,'_');
@@ -154,6 +174,8 @@ function rekap(){
  kirim(namaFile(`Rekap_${k.nama}_${k.mapel}`)+'.xlsx',buatXlsx([['Absen',[...kop().map(x=>[x]),[],['Nama',...tg,'Hadir','Sakit','Izin','Alpa'],...k.siswa.map(s=>{const h=rec.map(([,r])=>r.s[s]||'H');return[s,...h,...['H','S','I','A'].map(c=>h.filter(v=>v===c).length)]})]],['Jurnal',[['Tanggal','Jurnal'],...rec.map(([,r],i)=>[tg[i],r.j])]]]))
 }
 
+const isiCpKosong=()=>Object.values(D.kelas).forEach(k=>{if(!k.cp.trim())k.cp=cpUntuk(k)});
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;say('');
  const{t,a,i,n,k:kls}=b.dataset,k=K(),key=D.cur+'|'+tgl;
@@ -165,6 +187,7 @@ document.addEventListener('click',e=>{
  if(a==='mulai'){if(!tambahKelas())return;D.onb=true;tab='home'}
  if(a==='kelas'){if(!tambahKelas())return;tab='tp';scrollTo(0,0);say('Kelas ditambahkan. Lanjutkan dengan CP dan TP.')}
  if(a==='hapuskelas'){if(!confirm(`Hapus kelas ${k.nama} (${k.mapel}) beserta TP, modul, absen, dan jurnalnya?`))return;delete D.kelas[D.cur];for(const x of Object.keys(D.ab))if(x.startsWith(D.cur+'|'))delete D.ab[x];D.cur=Object.keys(D.kelas)[0]||'';if(!D.cur)D.onb=false;sel=0;tab='home'}
+ if(a==='pakaicp'){if(k.cp.trim()&&!confirm('Ganti CP kelas ini dengan CP resmi?'))return;k.cp=CP_RESMI[kunciCp(k)];if(k.cp)D.cpBank[kunciCp(k)]=k.cp}
  if(a==='add')k.tp.push(['',4,{}]);
  if(a==='del'){if(!confirm(`Hapus TP ${+i+1} beserta modul ajarnya?`))return;k.tp.splice(i,1)}
  if(a==='copy'){
@@ -186,9 +209,10 @@ document.addEventListener('input',e=>{
  if(d.p)D.p[d.p]=v;
  else if(!D.onb)return;
  else if('d'in d)(k.tp[sel][2]??={}).dims=[...document.querySelectorAll('[data-d]:checked')].map(c=>c.value);
- else if(d.c==='nama'||d.c==='mapel'){if(!v.trim())return;k[d.c]=v.trim()}
+ else if('mapel'in d&&d.c)return;
+ else if(d.c==='nama'||d.c==='mapel'){if(!v.trim()||v===LAIN)return;k[d.c]=v.trim().replace(/\|/g,'-')}
  else if(d.c==='jpw'||d.c==='menit'){if(!v)return;k[d.c]=num(v,k[d.c],120)}
- else if('cp'in d)k.cp=v;
+ else if('cp'in d){k.cp=v;if(v.trim())D.cpBank[kunciCp(k)]=v}
  else if(d.m)(k.tp[sel][2]??={})[d.m]=v;
  else if(d.tp)k.tp[d.tp][0]=v;
  else if(d.jp)k.tp[d.jp][1]=num(v,0,99);
@@ -203,14 +227,21 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const s=e.target,k=K(),d=s.dataset;
  if(s.id==='berkas')return pulihkan(s);
- if(s.id==='f-tingkat')return;
+ if('mapel'in d){
+  const t=s.closest('label').nextElementSibling,lain=s.value===LAIN;t.hidden=!lain;
+  if(lain)return t.focus();
+  if(!d.c)return;
+  // Ganti mapel kelas yang ada: CP mapel lama tidak dibawa
+  k.mapel=s.value;k.cp=cpUntuk(k);save();draw();return say('Mapel diganti. Periksa TP, karena TP lama masih tersimpan.')
+ }
+ if(s.id==='f-tingkat'||s.id==='f-mapel-lain')return;
  if(!k)return;
  if(s.id==='stp')sel=+s.value;
  else if(s.id==='tgl')tgl=s.value||tgl;
  else if(s.id==='bank')(k.tp[sel][2]??={}).bank=s.value;
- else if(d.c==='tingkat'){k.tingkat=+s.value;k.fase=faseDari(s.value);k.menit=menitDari(s.value)}
- else if(d.c==='fase')k.fase=s.value;
- else if(d.c==='nama'||d.c==='mapel'){save();return setTimeout(draw,200)}
+ else if(d.c==='tingkat'){k.tingkat=+s.value;k.fase=faseDari(s.value);k.menit=menitDari(s.value);k.cp=cpUntuk(k)}
+ else if(d.c==='fase'){k.fase=s.value;k.cp=cpUntuk(k)}
+ else if(d.c==='nama'||d.c==='mapel'){if(d.c==='mapel')k.cp=cpUntuk(k);save();return setTimeout(draw,200)}
  else if(d.o){
   if(!s.value)return;
   const x=k.tp[sel],key=d.o,list=/^k\d$/.test(key)?[]:opsi(x,key),val=list[s.value],t=$(`[data-m="${key}"]`),lama=t.value.trim();
@@ -230,7 +261,8 @@ async function pulihkan(input){
   const d=rapikan(JSON.parse(await f.text()));
   if(!d.cur)throw new Error('kosong');
   if(D.onb&&!confirm('Semua data di perangkat ini akan diganti dengan isi cadangan. Lanjutkan?'))return;
-  d.onb=true;D=d;sel=0;tab='home';save();draw();say('Data berhasil dipulihkan.');
+  d.onb=true;D=d;isiCpKosong();sel=0;tab='home';save();draw();say('Data berhasil dipulihkan.');
  }catch(e){say('File ini bukan cadangan AjarKita yang valid.')}
 }
+isiCpKosong();
 draw();

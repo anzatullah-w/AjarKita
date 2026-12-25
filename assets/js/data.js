@@ -6,7 +6,17 @@ const FASE=['Fondasi','A','B','C','D','E','F'];
 const faseDari=t=>{t=+t;return t===0?'Fondasi':t<=2?'A':t<=4?'B':t<=6?'C':t<=9?'D':t===10?'E':'F'};
 const menitDari=t=>{t=+t;return t===0?30:t<=6?35:t<=9?40:45};
 
-const MAPEL=['Pendidikan Agama Islam dan Budi Pekerti','Pendidikan Agama Kristen dan Budi Pekerti','Pendidikan Agama Katolik dan Budi Pekerti','Pendidikan Agama Hindu dan Budi Pekerti','Pendidikan Agama Buddha dan Budi Pekerti','Pendidikan Agama Khonghucu dan Budi Pekerti',"Al-Qur'an Hadis",'Akidah Akhlak','Fikih','Sejarah Kebudayaan Islam','Pendidikan Pancasila','Bahasa Indonesia','Matematika','IPAS','IPA','Fisika','Kimia','Biologi','IPS','Sejarah','Geografi','Ekonomi','Sosiologi','Antropologi','Bahasa Inggris','Bahasa Arab','Bahasa Daerah','Muatan Lokal','PJOK','Seni Musik','Seni Rupa','Seni Tari','Seni Teater','Prakarya','Projek Kreatif dan Kewirausahaan','Dasar-dasar Program Keahlian','Konsentrasi Keahlian','Informatika','Koding dan Kecerdasan Artifisial','Bimbingan dan Konseling','Pembelajaran PAUD'];
+const KELOMPOK_MAPEL={
+'Mata pelajaran umum':['Pendidikan Pancasila','Bahasa Indonesia','Matematika','IPA','IPS','IPAS','Bahasa Inggris','PJOK','Informatika','Koding dan Kecerdasan Artifisial','Prakarya'],
+'Agama dan Budi Pekerti':['Pendidikan Agama Islam dan Budi Pekerti','Pendidikan Agama Kristen dan Budi Pekerti','Pendidikan Agama Katolik dan Budi Pekerti','Pendidikan Agama Hindu dan Budi Pekerti','Pendidikan Agama Buddha dan Budi Pekerti','Pendidikan Agama Khonghucu dan Budi Pekerti'],
+'Madrasah':["Al-Qur'an Hadis",'Akidah Akhlak','Fikih','Sejarah Kebudayaan Islam','Bahasa Arab'],
+'MIPA dan IPS (SMA)':['Fisika','Kimia','Biologi','Matematika Tingkat Lanjut','Sejarah','Sejarah Tingkat Lanjut','Geografi','Ekonomi','Sosiologi','Antropologi'],
+'Bahasa':['Bahasa Indonesia Tingkat Lanjut','Bahasa Inggris Tingkat Lanjut','Bahasa Daerah','Bahasa Jepang','Bahasa Jerman','Bahasa Prancis','Bahasa Mandarin','Bahasa Korea'],
+'Seni':['Seni Musik','Seni Rupa','Seni Tari','Seni Teater'],
+'Prakarya (rinci)':['Prakarya Budi Daya','Prakarya Kerajinan','Prakarya Pengolahan','Prakarya Rekayasa','Prakarya dan Kewirausahaan Budi Daya','Prakarya dan Kewirausahaan Kerajinan','Prakarya dan Kewirausahaan Pengolahan','Prakarya dan Kewirausahaan Rekayasa'],
+...CP_KELOMPOK,
+'Lainnya':['Muatan Lokal','Bimbingan dan Konseling','Pembelajaran PAUD']};
+const MAPEL=Object.values(KELOMPOK_MAPEL).flat();
 
 const DIM=['Keimanan dan Ketakwaan terhadap Tuhan YME','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
 const DIM_LAMA={'Beriman, Bertakwa kepada Tuhan YME, dan Berakhlak Mulia':DIM[0],'Bergotong Royong':DIM[4],'Bernalar Kritis':DIM[2],'Berkebinekaan Global':DIM[1],'Mandiri':DIM[5],'Kreatif':DIM[3]};
@@ -28,7 +38,8 @@ R('seni',/\bseni\b|musik|tari|teater|rupa/i,'Berkarya dan mengapresiasi budaya',
 R('vokasi',/prakarya|kewirausahaan|keahlian|kejuruan|produktif|teknik|tata |perhotelan|pemasaran|kuliner|busana|keperawatan|agri|otomotif/i,'Keterampilan untuk dunia kerja','mengenal alat, bahan, dan keselamatan kerja','Matematika dan Ekonomi','Bengkel, dapur, atau ruang praktik. Media: alat, bahan, lembar kerja (jobsheet).',['Pembelajaran Berbasis Proyek (PjBL).','Teaching factory.','Demonstrasi dan praktik terbimbing.'],t=>`mengerjakan praktik ${t} sesuai prosedur dan keselamatan kerja`,['Unjuk kerja sesuai SOP.','Produk atau jasa.','Portofolio praktik.'],[3,4,5]),
 R('bk',/konseling|\bbk\b/i,'Mengenal dan mengembangkan diri','menceritakan minat dan kebiasaan belajarnya','Semua mata pelajaran','Ruang kelas atau ruang BK. Media: lembar refleksi, kartu diskusi.',['Bimbingan klasikal.','Diskusi kelompok terarah.','Bermain peran.'],t=>`berdiskusi dan merefleksikan pengalaman tentang ${t}, lalu menyusun rencana pribadi`,['Lembar rencana diri.','Jurnal refleksi.','Partisipasi diskusi.'],[5,6,7]),
 R('umum',/./,'Penerapan dalam kehidupan sehari-hari','menyebutkan contoh sederhana terkait materi dari pengalaman sehari-hari','Bahasa Indonesia (literasi)','Ruang kelas. Media: gambar atau video, LKPD.',['Pembelajaran Berbasis Proyek (PjBL).','Pembelajaran Berbasis Masalah (PBL).','Inkuiri terbimbing.'],t=>`menyelesaikan tugas nyata tentang ${t}`,['Unjuk kerja.','Produk kelompok.','Presentasi hasil.'],[2,4,5])];
-const rumpun=mapel=>RUMPUN.find(r=>r.pola.test(mapel));
+const MAPEL_SMK=new Set(Object.entries(CP_KELOMPOK).filter(([g])=>/keahlian/.test(g)).flatMap(([,l])=>l));
+const rumpun=mapel=>{const r=RUMPUN.find(r=>r.pola.test(mapel));return MAPEL_SMK.has(mapel)&&r.id!=='informatika'?RUMPUN.find(r=>r.id==='vokasi'):r};
 
 // Bank materi khusus Informatika (hanya muncul untuk mapel Informatika/Koding).
 // [nama, kata kunci, tema, pengetahuan awal, lintas disiplin, objek yang dipelajari, tugas praktik]
