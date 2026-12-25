@@ -26,4 +26,4 @@ AjarKita/
         └── docx.iife.js     # Pustaka pembuat file Word (.docx)
 ```
 
-> **Catatan:** Pada file `AjarKita.zip` ini, `assets/vendor/docx.iife.js` masih berisi berkas *placeholder* (kosong/singkat). Silakan timpa/ganti dengan file `docx.iife.js` asli milik Anda yang sudah lengkap agar fitur **Unduh Word** berjalan normal.
+> **Catatan:** Pada file `AjarKita-v2.zip` ini, `assets/vendor/docx.iife.js` masih berisi berkas *placeholder* (kosong/singkat). Silakan timpa/ganti dengan file `docx.iife.js` asli milik Anda yang sudah lengkap agar fitur **Unduh Word** berjalan normal.

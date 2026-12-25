@@ -37,8 +37,7 @@ function draw(){
  if(tab==='ab'){const key=D.cur+'|'+tgl,a=D.ab[key]||{s:{},j:''},n=c=>Object.values(a.s).filter(x=>x===c).length;h=`<section><h2>Absen dan jurnal</h2><input type="date" id="tgl" value="${tgl}" aria-label="Tanggal"><p class="m">Semua dianggap hadir. Ketuk nama untuk Sakit, Izin, lalu Alpa.</p><div class="g">${k.siswa.map(s=>`<button data-a="ab" data-n="${E(s)}" class="${a.s[s]||''}">${E(s)}<br><b>${a.s[s]||'H'}</b></button>`).join('')}</div><p>Hadir ${k.siswa.filter(s=>!a.s[s]).length}, sakit ${n('S')}, izin ${n('I')}, alpa ${n('A')}</p><label>Jurnal mengajar<textarea rows="3" id="jur">${E(a.j)}</textarea></label><div class="r"><button class="p" data-a="simpan">Simpan absen & jurnal</button>${dl?'<button data-a="rekap">Unduh rekap Excel</button>':''}</div></section>`}
  if(tab==='md'){if(!k.tp[sel])sel=0;const x=k.tp[sel];h=x?`<section><h2>Modul ajar</h2><select id="stp" aria-label="Pilih TP">${k.tp.map((y,i)=>`<option value="${i}" ${i===sel?'selected':''}>TP ${i+1}: ${E(y[0])}</option>`).join('')}</select><p class="m">${E(x[1])} JP x ${E(p.menit)} menit. Isian awal hanya contoh, sesuaikan dengan TP.</p>${MA.map(f=>area(x,f)).join('')}</section><section><h2>KKTP (interval nilai)</h2>${KK.map(f=>area(x,f)).join('')}${dl?'<div class="r"><button class="p" data-a="word">Unduh Word lengkap</button></div>':'<p class="m">Unduhan aktif saat dibuka lewat halaman aplikasi Claude.</p>'}</section>`:'<section>Belum ada TP. Tambahkan dulu di menu TP & Prota.</section>'}
  if(tab==='set')h=`<section><h2>Kop dan identitas</h2>${fld('sekolah','Sekolah')+fld('mapel','Mata pelajaran')+fld('guru','Nama guru')+fld('nip','NIP guru')+fld('kepsek','Kepala sekolah')+fld('nipk','NIP kepala sekolah')+fld('tahun','Tahun ajaran')}<label>Semester<select data-p="sem">${['Ganjil','Genap'].map(s=>`<option ${s===p.sem?'selected':''}>${s}</option>`).join('')}</select></label>${fld('menit','Menit per JP')+fld('jpw','JP per minggu')+fld('uh','JP per ulangan harian (0 = tanpa)')}</section>
- <section><h2>Kelas ${E(D.cur)}</h2><label>Daftar siswa, satu nama per baris<textarea rows="8" data-sw>${E(k.siswa.join('
-'))}</textarea></label><label>Tambah kelas<input id="baru" placeholder="Contoh: IX-4"></label><div class="r"><button data-a="kelas">Tambah kelas</button></div></section>`;
+ <section><h2>Kelas ${E(D.cur)}</h2><label>Daftar siswa, satu nama per baris<textarea rows="8" data-sw>${E(k.siswa.join('\n'))}</textarea></label><label>Tambah kelas<input id="baru" placeholder="Contoh: IX-4"></label><div class="r"><button data-a="kelas">Tambah kelas</button></div></section>`;
  $('#v').innerHTML=h
 }
 function kirim(filename,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);say('File diunduh: '+filename)}
@@ -46,9 +45,7 @@ function excel(name,sheets){kirim(name,buatXlsx(sheets))}
 async function word(){
  const W=docx,p=D.p,k=K(),P=(t,b,c)=>new W.Paragraph({alignment:c?'center':'left',children:[new W.TextRun({text:String(t),bold:b})]});
  const T=r=>new W.Table({width:{size:100,type:'pct'},rows:r.map(x=>new W.TableRow({children:x.map(c=>new W.TableCell({children:[P(c)]}))}))});
- const doc=new W.Document({styles:{default:{document:{run:{size:16}}}},sections:[{properties:{page:{size:{orientation:'landscape'}}},children:[...kop().map(t=>P(t,true,true)),P(''),P('Capaian Pembelajaran',true),...(k.cp||'-').split('
-').map(t=>P(t)),P('Tujuan Pembelajaran dan Program Tahunan',true),T([['No','Tujuan Pembelajaran','JP'],...k.tp.map((x,i)=>[i+1,x[0],x[1]])]),P(''),P('Program Semester',true),T(aoa()),...k.tp.flatMap((x,i)=>[P(''),P(`Modul Ajar TP ${i+1} (${x[1]} JP x ${p.menit} menit)`,true),P(x[0]),T(MA.map(f=>[f[1],mv(x,f)])),P('KKTP',true),T(KK.map(f=>[f[1],mv(x,f)]))]),P(''),T([['Mengetahui, Kepala Sekolah','Guru Mata Pelajaran'],['
-',''],[p.kepsek,p.guru],['NIP '+p.nipk,'NIP '+p.nip]])]}]});
+ const doc=new W.Document({styles:{default:{document:{run:{size:16}}}},sections:[{properties:{page:{size:{orientation:'landscape'}}},children:[...kop().map(t=>P(t,true,true)),P(''),P('Capaian Pembelajaran',true),...(k.cp||'-').split('\n').map(t=>P(t)),P('Tujuan Pembelajaran dan Program Tahunan',true),T([['No','Tujuan Pembelajaran','JP'],...k.tp.map((x,i)=>[i+1,x[0],x[1]])]),P(''),P('Program Semester',true),T(aoa()),...k.tp.flatMap((x,i)=>[P(''),P(`Modul Ajar TP ${i+1} (${x[1]} JP x ${p.menit} menit)`,true),P(x[0]),T(MA.map(f=>[f[1],mv(x,f)])),P('KKTP',true),T(KK.map(f=>[f[1],mv(x,f)]))]),P(''),T([['Mengetahui, Kepala Sekolah','Guru Mata Pelajaran'],['\n',''],[p.kepsek,p.guru],['NIP '+p.nipk,'NIP '+p.nip]])]}]});
  kirim(`Perangkat_${D.cur}_${p.sem}.docx`,await W.Packer.toBlob(doc))
 }
 document.addEventListener('click',e=>{
@@ -74,8 +71,7 @@ document.addEventListener('input',e=>{
  else if(d.m)(k.tp[sel][2]??={})[d.m]=v;
  else if(d.tp)k.tp[d.tp][0]=v;
  else if(d.jp)k.tp[d.jp][1]=Math.max(0,Math.min(99,+v||0));
- else if('sw'in d)k.siswa=[...new Set(v.split('
-').map(s=>s.trim()).filter(Boolean))];
+ else if('sw'in d)k.siswa=[...new Set(v.split('\n').map(s=>s.trim()).filter(Boolean))];
  else if(x.id==='jur')(D.ab[D.cur+'|'+tgl]??={s:{},j:''}).j=v;
  else return;
  save()
