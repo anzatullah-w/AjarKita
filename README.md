@@ -1,31 +1,30 @@
 # AjarKita - Perangkat Ajar Guru
 
-Aplikasi web ringan (berjalan *offline* di browser) untuk mengelola **TP & Prota**, **Promes**, **Modul Ajar**, **KKTP**, serta **Absen & Jurnal Mengajar**. Data tersimpan otomatis di `localStorage` browser perangkat masing-masing dan dapat diekspor ke format **Word (.docx)** dan **Excel (.xlsx)**.
+Aplikasi web ringan (berjalan *offline* di browser) untuk **semua guru**, dari PAUD sampai SMA/SMK: **TP & Prota**, **Promes**, **Modul Ajar (RPM)**, **KKTP**, serta **Absen & Jurnal Mengajar**. Hasilnya bisa diunduh sebagai **Word (.docx)** dan **Excel (.xlsx)**.
 
-## Cara Menggunakan (Laptop/Komputer)
-1. Ekstrak file ZIP ini (atau *clone* repositori ini dari GitHub).
-2. Buka file `index.html` menggunakan browser (Chrome, Edge, atau Firefox).
-3. Aplikasi dapat langsung dipakai **tanpa koneksi internet**.
-4. Unduh file Word/Excel secara berkala sebagai arsip atau cadangan.
+## Cara memakai (laptop/komputer)
+1. Ekstrak file ZIP ini.
+2. Buka `index.html` dengan Chrome, Edge, atau Firefox.
+3. Isi nama, sekolah, tingkat, kelas, dan mata pelajaran, lalu tekan **Mulai**.
 
-## Struktur Folder
+Guru kelas atau guru dengan beberapa mapel cukup menambah satu entri untuk tiap pasangan kelas dan mata pelajaran.
+
+## Data
+Data tersimpan di browser perangkat itu saja. Gunakan **Pengaturan > Unduh cadangan** secara berkala, dan **Pulihkan dari cadangan** untuk pindah perangkat.
+
+## Rujukan kurikulum
+- Dimensi Profil Lulusan (8 dimensi): Permendikdasmen 10/2025 dan 13/2025.
+- Capaian Pembelajaran: Kep. Kepala BSKAP 046/H/KR/2025 (Agama dan Budi Pekerti diubah dengan Kep. Kepala BKPDM 020/2026). Teks CP tidak disertakan; salin dari dokumen resmi.
+- Isian otomatis hanyalah draf. Guru tetap memeriksa dan menyesuaikannya.
+
+## Struktur folder
 ```text
-AjarKita/
-├── index.html               # Halaman utama aplikasi
-├── README.md                # Dokumentasi proyek (otomatis tampil di GitHub)
-├── README.txt               # Panduan singkat offline
-└── assets/
-    ├── css/
-    │   └── style.css        # Tampilan & tema (Light/Dark mode)
-    ├── img/
-    │   └── icon.svg         # Ikon aplikasi
-    ├── js/
-    │   ├── app.js           # Logika utama aplikasi
-│   │   ├── bank.js          # Bank pilihan isian modul
-│   │   ├── rpm.js           # Format unduhan Word RPM
-    │   └── xlsx-mini.js     # Pembuat file Excel (.xlsx) tanpa pustaka luar
-    └── vendor/
-        └── docx.iife.js     # Pustaka pembuat file Word (.docx)
+index.html              halaman utama
+assets/css/style.css    tampilan (terang/gelap, ponsel/laptop)
+assets/js/data.js       fase, mapel, profil rumpun mapel, bank materi
+assets/js/bank.js       kolom modul dan isian otomatis
+assets/js/rpm.js        format Word RPM
+assets/js/app.js        logika aplikasi
+assets/js/xlsx-mini.js  pembuat file Excel
+assets/vendor/          pustaka docx 9.5.1 (lisensi MIT)
 ```
-
-`assets/vendor/docx.iife.js` adalah pustaka [docx](https://github.com/dolanmiu/docx) 9.5.1 (lisensi MIT).
