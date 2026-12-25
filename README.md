@@ -21,6 +21,7 @@ AjarKita/
     │   └── icon.svg         # Ikon aplikasi
     ├── js/
     │   ├── app.js           # Logika utama aplikasi
+│   │   ├── bank.js          # Bank pilihan isian modul
 │   │   ├── rpm.js           # Format unduhan Word RPM
     │   └── xlsx-mini.js     # Pembuat file Excel (.xlsx) tanpa pustaka luar
     └── vendor/
