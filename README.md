@@ -21,6 +21,7 @@ AjarKita/
     │   └── icon.svg         # Ikon aplikasi
     ├── js/
     │   ├── app.js           # Logika utama aplikasi
+│   │   ├── rpm.js           # Format unduhan Word RPM
     │   └── xlsx-mini.js     # Pembuat file Excel (.xlsx) tanpa pustaka luar
     └── vendor/
         └── docx.iife.js     # Pustaka pembuat file Word (.docx)
