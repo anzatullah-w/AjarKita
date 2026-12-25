@@ -10,6 +10,7 @@ secara berkala sebagai arsip.
 
 Isi folder:
   index.html               halaman utama
+  README.md                dokumentasi GitHub
   assets/css/style.css     tampilan
   assets/js/app.js         logika aplikasi
   assets/js/xlsx-mini.js   pembuat file Excel
